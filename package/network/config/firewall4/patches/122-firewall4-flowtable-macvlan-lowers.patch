@@ -12,17 +12,28 @@ Signed-off-by: lyq1996 <lyq123233@163.com>
 
 --- a/root/usr/share/ucode/fw4.uc
 +++ b/root/usr/share/ucode/fw4.uc
-@@ -497,6 +497,23 @@
+@@ -484,7 +484,7 @@
+ 			match(fs.readfile(`/sys/class/net/${devname}/uevent`), /DEVTYPE=([^\n]+)/)?.[1] ??
+ 			devstatus[devname]?.type;
+ 
+-		switch (lc(devtype)) {
++		switch (devtype != null ? lc(devtype) : null) {
+ 		case 'vlan':
+ 		case '8021q':
+ 		case '8021ad':
+@@ -497,6 +497,25 @@
  
  			break;
  
 +		case 'ethernet':
 +		case 'macvlan':
++		case 'network device':
 +		case null:
 +			/* A macvlan forwards through the device below it, which is
 +			   what a flow leaving through the macvlan ends at, while the
 +			   macvlan itself still carries the software path.  Unmanaged
-+			   macvlans lack DEVTYPE in uevent, so devtype can be null. */
++			   macvlans lack DEVTYPE in uevent, so devtype can be null or
++			   fall back to netifd's "Network device" type via patch 120. */
 +			push(devs, ...resolve_offload_port(devname, use_prefix));
 +
 +			let lower;
