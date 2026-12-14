@@ -1,0 +1,33 @@
+name: Build RTL9617C Firmware
+on: [workflow_dispatch]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          curl -sSL https://build-scripts.immortalwrt.org/init_build_environment.sh | sudo bash
+          sudo apt-get install -y clang-18 lld-18 llvm-18
+          rustup target add aarch64-unknown-linux-musl
+
+      - name: Fetch feeds
+        run: |
+          ./scripts/feeds update -a
+          ./scripts/feeds install -a
+
+      - name: Load config
+        run: |
+          cp diffconfig .config
+          make defconfig
+
+      - name: Build
+        run: make -j2
+
+      - name: Upload firmware
+        uses: actions/upload-artifact@v4
+        with:
+          name: PT1570-H10-CU-firmware
+          path: bin/targets/rtl9617c/generic/*.itb
